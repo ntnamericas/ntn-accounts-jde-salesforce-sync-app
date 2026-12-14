@@ -5,13 +5,11 @@
     "jde-salesforce-flow.xml",
     "retry.xml"
   ],
-  "secureProperties": [
-    "encrypt.key"
-  ],
+  "secureProperties": [],
   "supportedJavaVersions": [],
   "redeploymentEnabled": true,
-  "name": "com.ntn:ntn-accounts-jde-salesforce-sync-app:1.1.1-rc30",
-  "minMuleVersion": "4.6.2",
+  "name": "com.ntn:ntn-accounts-jde-salesforce-sync-app:1.1.1-rc34",
+  "minMuleVersion": "4.9.0",
   "requiredProduct": "MULE_EE",
   "classLoaderModelLoaderDescriptor": {
     "id": "mule",
@@ -34,7 +32,6 @@
         "global-error-handler.xml",
         "global.xml",
         "jde-salesforce-flow.xml",
-        "JDE.json",
         "log4j2.xml",
         "properties/common.yaml",
         "properties/dev-properties.yaml",
@@ -63,5 +60,8 @@
   "bundleDescriptorLoader": {
     "id": "mule",
     "attributes": {}
-  }
+  },
+  "javaSpecificationVersions": [
+    "17"
+  ]
 }

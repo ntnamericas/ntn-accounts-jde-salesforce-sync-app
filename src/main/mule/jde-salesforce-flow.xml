@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<mule xmlns:tracing="http://www.mulesoft.org/schema/mule/tracing"
+<mule xmlns:outlook365="http://www.mulesoft.org/schema/mule/outlook365"
 	xmlns:file="http://www.mulesoft.org/schema/mule/file"
 	xmlns:dw="http://www.mulesoft.org/schema/mule/ee/dw"
 	xmlns:email="http://www.mulesoft.org/schema/mule/email"
 	xmlns:http="http://www.mulesoft.org/schema/mule/http"
 	xmlns:batch="http://www.mulesoft.org/schema/mule/batch"
-	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
-	xmlns:tracking="http://www.mulesoft.org/schema/mule/ee/tracking"
-	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties" xmlns:tracking="http://www.mulesoft.org/schema/mule/ee/tracking" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
 http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd 
 http://www.mulesoft.org/schema/mule/ee/dw http://www.mulesoft.org/schema/mule/ee/dw/current/dw.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
@@ -20,7 +18,8 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
 http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
 http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/batch/current/mule-batch.xsd
 http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd
-http://www.mulesoft.org/schema/mule/tracing http://www.mulesoft.org/schema/mule/tracing/current/mule-tracing.xsd">
+http://www.mulesoft.org/schema/mule/outlook365 http://www.mulesoft.org/schema/mule/outlook365/current/mule-outlook365.xsd">
+	
 	<flow name="jde-to-sf-flow"
 		doc:id="8eb1001c-3d13-4c87-83f6-457d7eac2e8d" tracking:enable-default-events="true" initialState="started">
 		<scheduler doc:name="Scheduler" doc:id="3de89246-b055-480b-ad54-422fad00ecc1" disallowConcurrentExecution="true">
@@ -41,16 +40,6 @@ http://www.mulesoft.org/schema/mule/tracing http://www.mulesoft.org/schema/mule/
 			target="previousJobRun" objectStore="Object_store_Previous_Job_Run">
 			<os:default-value><![CDATA[#[vars.jobRun]]]></os:default-value>
 		</os:retrieve>
-		<!-- [STUDIO:"Transform Message"]<ee:transform doc:name="Transform Message" doc:id="73487e7a-2e32-46e2-827e-2b8f0a79ce64" >
-			<ee:message >
-			</ee:message>
-			<ee:variables >
-				<ee:set-variable variableName="previousJobRun" ><![CDATA[{
-  "date": "125097",
-  "time": "124633"
-}&#93;&#93;></ee:set-variable>
-			</ee:variables>
-		</ee:transform> [STUDIO] -->
 		<logger level="INFO" doc:name="Logger" doc:id="1a8e56d6-358a-412b-8530-c8a03f3a1df9" message='#[%dw 2.0&#10;output application/java&#10;---&#10;"\n &#10;LastjobRunDetails : " ++ vars.previousJobRun.^raw]'/>
 		<logger level="INFO" doc:name="Logger" doc:id="609cbe23-071e-43c3-96f9-b1357d82a1b0" message='#["\n Calling jde-to-sf-app-sub-flow "]'/>
 		<ee:transform doc:name="format-sql query" doc:id="049e5f29-5875-4eed-89b2-fe74351844cd">
@@ -124,13 +113,68 @@ output application/json
     <!-- Send Email -->
 										<try doc:name="Try" doc:id="b5dee67a-4c18-4fb2-9866-2e06a7ef964e" >
 											<logger level="DEBUG" doc:name="debug-payload-logger" doc:id="f46eead6-bbfd-4b60-ba6d-9e0c25a8aacd" message="#[payload]"/>
-											<email:send doc:name="Send" doc:id="23f84f53-37b8-4236-86ca-9c03459670af" subject="Error Payload for Accounts" config-ref="NTN-SMTP-Details" toAddresses="#[p('smtp.to') splitBy &quot;,&quot;]">
+											<!-- [STUDIO:"Send"]<email:send doc:name="Send" doc:id="23f84f53-37b8-4236-86ca-9c03459670af" subject="Error Payload for Accounts" config-ref="NTN-SMTP-Details" toAddresses="#[p('smtp.to') splitBy &quot;,&quot;&#93;">
 												<email:body contentType="text/plain" encoding="UTF-8">
 										<email:content><![CDATA[#["Hi Team, 
-Please find error and IDs attached."]]]></email:content>
+Please find error and IDs attached."&#93;&#93;&#93;></email:content>
 									</email:body>
-									<email:attachments><![CDATA[#[{ 'ErrorPayload.json': payload }]]]></email:attachments>
-								</email:send>
+									<email:attachments><![CDATA[#[{ 'ErrorPayload.json': payload }&#93;&#93;&#93;></email:attachments>
+								</email:send> [STUDIO] -->
+											<outlook365:send-mail doc:name="Send mail" doc:id="ebaa5ba2-bc6b-4beb-915a-9eb2e6c756f4" config-ref="Outlook365_Outlook365_Config" userId="${outlook.user}">
+												<outlook365:message ><![CDATA[#[%dw 2.0
+
+output application/json
+
+import toBase64 from dw::core::Binaries
+
+---
+
+{
+
+    "message": {
+
+        "subject": "Error Payload for Accounts",
+
+        "body": {
+
+            "contentType": "Text",
+
+            "content": "Hi Team, Please find error and IDs attached."
+
+        },
+
+        "toRecipients": (p('smtp.to') splitBy ",") map (addr) -> {
+
+            "emailAddress": {
+
+                "address": trim(addr)
+
+            }
+
+        },
+
+    //    "saveToSentItems": false,
+
+        "attachments": [
+
+            {
+
+                "@odata.type": "#microsoft.graph.fileAttachment",
+
+                "name": "ErrorPayload.json",
+
+                "contentType": "application/json",
+
+                "contentBytes": toBase64(write(payload, "application/json") as Binary)
+
+            }
+
+        ]
+
+    }
+
+}]]]></outlook365:message>
+											</outlook365:send-mail>
 											<logger level="INFO" doc:name="Logger" doc:id="812f7450-6fa4-4bd0-ba8e-99a333ee2cf9" message='#["\n Accounts Upsert Email Sent."]'/>
 											<error-handler ref="global-error-handler" />
 										</try>

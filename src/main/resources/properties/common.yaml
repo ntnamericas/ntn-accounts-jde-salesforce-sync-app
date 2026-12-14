@@ -1,3 +1,6 @@
+json.logger.application.name: "ntn-accounts-jde-salesforce-sync-app"
+json.logger.application.version: "1.1.1-rc31"
+
 app:
   name:    ${project.artifactId} # replaced through Maven resource filtering
   version: ${project.version}    # replaced through Maven resource filtering
