@@ -82,7 +82,7 @@ where (t1.ABAT1 IN ('C','EU','EUX','CX','N') AND TRIM(t1.ABSIC) = 'NBCC')
 AND
 ( 
     (t1.ABUPMJ >= $(vars.previousJobRun.date) and t1.ABUPMT >= $(vars.previousJobRun.time)) OR
-    ((t2.AIUPMJ >= $(vars.previousJobRun.date) and t2.AIUPMT >= $(vars.previousJobRun.time)) AND (t2.AIPID <> 'B03B0131')) OR
+    ((t2.AIUPMJ >= $(vars.previousJobRun.date) and t2.AIUPMT >= $(vars.previousJobRun.time)) AND (t2.AIPID <> 'B03B0131') AND (t2.AIPID <> 'B0100024') ) OR
     (t3.ALUPMJ >= $(vars.previousJobRun.date)  AND t3.ALUPMT >= $(vars.previousJobRun.time)) 
 )
 
